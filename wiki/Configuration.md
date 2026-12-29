@@ -7,6 +7,9 @@ All settings are environment variables. See `backend/.env.example`.
 | `KOYALA_DATABASE_URL` | *(unset → in-memory)* | e.g. `postgresql+psycopg://user:pass@host/koyala` |
 | `KOYALA_MASTER_KEY` | — | **Required with a database.** Base64 32-byte key that wraps each user's data key |
 | `KOYALA_JWT_SECRET` | random per process | **Required with a database.** ≥ 32 bytes |
+| `KOYALA_PHONE_HMAC_KEY` | random per process | **Required with a database.** ≥ 32 chars. Keys phone-number lookups; changing it orphans phone accounts |
+| `KOYALA_SMS_PROVIDER` | `log` | How sign-in codes are sent. `log` = development only (code in the log) |
+| `KOYALA_ENV` | unset | `production` refuses development-only settings such as `KOYALA_SMS_PROVIDER=log` |
 | `KOYALA_LLM_PROVIDER` | `stub` | `stub` (offline) or `anthropic` |
 | `KOYALA_LLM_MODEL` | `claude-opus-5-5` | Reply model |
 | `KOYALA_LLM_EFFORT` | `medium` | `low` / `medium` / `high` |
@@ -21,6 +24,7 @@ All settings are environment variables. See `backend/.env.example`.
 ```bash
 python -c "from koyala.db.crypto import Crypto; print(Crypto.generate_key())"   # KOYALA_MASTER_KEY
 python -c "import secrets; print(secrets.token_urlsafe(48))"                    # KOYALA_JWT_SECRET
+python -c "import secrets; print(secrets.token_urlsafe(48))"                    # KOYALA_PHONE_HMAC_KEY
 ```
 
 ## Production notes

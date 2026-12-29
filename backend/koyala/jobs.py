@@ -2,13 +2,15 @@
 
 python -m koyala.jobs sweep-escalations   # every minute
 python -m koyala.jobs send-follow-ups     # every 5 minutes
-python -m koyala.jobs scheduler           # both, on that cadence (local Docker)
+python -m koyala.jobs purge-otps          # hourly: drop sign-in codes older than 24h
+python -m koyala.jobs scheduler           # all of them, on that cadence (local Docker)
 """
 
 from __future__ import annotations
 
 import logging
 import sys
+from datetime import UTC, datetime
 
 from koyala.escalation import EscalationService, LogPager, StubPartner
 
@@ -36,8 +38,17 @@ def send_follow_ups(stores=None) -> int:
     return 0
 
 
+def purge_otps(stores=None) -> int:
+    from koyala.auth.otp import RETENTION
+
+    stores = stores or _stores()
+    removed = stores.otp.purge(datetime.now(UTC) - RETENTION)
+    print(f"{removed} expired sign-in code(s) purged")
+    return 0
+
+
 def scheduler(tick_seconds: int = 60) -> int:
-    """Run both jobs forever: escalation sweep every tick, follow-ups every 5 ticks.
+    """Run the jobs forever: escalation sweep every tick, follow-ups every 5, OTP purge every 60.
 
     For local Docker and small deployments; production should use the
     platform's scheduler (Cloud Scheduler, EventBridge, CronJob) instead.
@@ -51,6 +62,7 @@ def scheduler(tick_seconds: int = 60) -> int:
         for name, job, every in (
             ("sweep-escalations", sweep_escalations, 1),
             ("send-follow-ups", send_follow_ups, 5),
+            ("purge-otps", purge_otps, 60),
         ):
             if tick % every == 0:
                 try:
@@ -68,6 +80,8 @@ def main(argv: list[str]) -> int:
         return sweep_escalations()
     if argv[1:] == ["send-follow-ups"]:
         return send_follow_ups()
+    if argv[1:] == ["purge-otps"]:
+        return purge_otps()
     if argv[1:] == ["scheduler"]:
         return scheduler()
     print(__doc__)

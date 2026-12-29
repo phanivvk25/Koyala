@@ -8,7 +8,9 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, Field
 
-from koyala.auth.refresh import InvalidRefreshToken
+from koyala.auth.otp import InvalidCode, OtpService, RateLimited
+from koyala.auth.phone import InvalidPhone
+from koyala.auth.refresh import InvalidRefreshToken, PhoneConflict
 from koyala.auth.service import AuthService, TokenPair
 from koyala.auth.tokens import InvalidToken
 
@@ -28,8 +30,28 @@ class RefreshRequest(BaseModel):
     refresh_token: str = Field(min_length=16, max_length=256)
 
 
+class OtpRequest(BaseModel):
+    phone: str = Field(min_length=10, max_length=20, examples=["+91 98765 43210"])
+    language: str = Field(default="en", pattern="^(en|hi|te)$")
+
+
+class OtpRequestOut(BaseModel):
+    request_id: str
+    phone: str  # masked
+    expires_in: int
+
+
+class OtpVerify(BaseModel):
+    request_id: str = Field(min_length=32, max_length=32)
+    code: str = Field(min_length=4, max_length=10)
+
+
 def _auth(request: Request) -> AuthService:
     return request.app.state.auth
+
+
+def _otp(request: Request) -> OtpService:
+    return request.app.state.otp
 
 
 def _out(pair: TokenPair) -> TokenOut:
@@ -51,6 +73,10 @@ def current_user(
 ) -> str:
     if creds is None or creds.scheme.lower() != "bearer":
         raise _unauthorized("missing bearer token")
+    return _verified_user(creds, auth)
+
+
+def _verified_user(creds: HTTPAuthorizationCredentials, auth: AuthService) -> str:
     try:
         user_id = auth.tokens.verify_access(creds.credentials)
     except InvalidToken:
@@ -81,3 +107,55 @@ def refresh(body: RefreshRequest, auth: Annotated[AuthService, Depends(_auth)]) 
 @router.post("/logout", status_code=204)
 def logout(body: RefreshRequest, auth: Annotated[AuthService, Depends(_auth)]) -> None:
     auth.logout(body.refresh_token)
+
+
+@router.post("/otp/request", response_model=OtpRequestOut, status_code=202)
+def request_otp(
+    body: OtpRequest, request: Request, otp: Annotated[OtpService, Depends(_otp)]
+) -> OtpRequestOut:
+    """Text a 6-digit sign-in code to an Indian mobile number.
+
+    Same response whether or not the number has an account.
+    """
+    client_ip = request.client.host if request.client else "unknown"
+    try:
+        challenge = otp.request(body.phone, client_ip, body.language)
+    except InvalidPhone as e:
+        raise HTTPException(status_code=422, detail=str(e)) from None
+    except RateLimited as e:
+        raise HTTPException(
+            status_code=429,
+            detail="too many code requests; try again later",
+            headers={"Retry-After": str(e.retry_after)},
+        ) from None
+    return OtpRequestOut(
+        request_id=challenge.id,
+        phone=challenge.phone_masked,
+        expires_in=int((challenge.expires_at - challenge.created_at).total_seconds()),
+    )
+
+
+@router.post("/otp/verify", response_model=TokenOut)
+def verify_otp(
+    body: OtpVerify,
+    creds: Annotated[HTTPAuthorizationCredentials | None, Depends(_bearer)],
+    auth: Annotated[AuthService, Depends(_auth)],
+    otp: Annotated[OtpService, Depends(_otp)],
+) -> TokenOut:
+    """Check the code and sign in.
+
+    Signed in anonymously? Send that bearer token too: the phone is added to
+    the existing account and its history is kept.
+    """
+    current = _verified_user(creds, auth) if creds is not None else None
+    try:
+        phone = otp.verify(body.request_id, body.code)
+    except InvalidCode:
+        raise HTTPException(status_code=400, detail="invalid or expired code") from None
+    try:
+        return _out(auth.sign_in_phone(phone.lookup, phone.masked, current))
+    except PhoneConflict:
+        raise HTTPException(
+            status_code=409,
+            detail="this phone number is linked to a different account",
+        ) from None

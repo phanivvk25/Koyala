@@ -19,7 +19,12 @@ def env(request, tmp_path):
         return
     url = _prepare_db(request.param, tmp_path)
     crypto = Crypto(base64.b64decode(Crypto.generate_key()))
-    yield TestClient(create_app(stores=_sql_stores(url, crypto), jwt_secret=SECRET)), url
+    yield (
+        TestClient(
+            create_app(stores=_sql_stores(url, crypto), jwt_secret=SECRET, phone_hmac_key="k" * 40)
+        ),
+        url,
+    )
 
 
 def _account(client):

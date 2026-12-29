@@ -12,7 +12,7 @@ Python/FastAPI implementation of the safety-critical core described in
 | `koyala/protocols/` | Deterministic exercise engine (YAML-defined) | TDD §7.3 |
 | `koyala/assessments/` | PHQ-9 / GAD-7 / WHO-5 scoring, PHQ-9 item-9 flag | PRD FR-ONB-06/09 |
 | `koyala/api/` | REST API v1 | TDD §7.1 |
-| `koyala/auth/` | Anonymous sign-up, JWT access tokens, rotating refresh tokens with reuse detection | PRD FR-ONB-04, TDD §9 |
+| `koyala/auth/` | Anonymous sign-up, phone OTP sign-in (no email), JWT access tokens, rotating refresh tokens with reuse detection | PRD FR-ONB-04, TDD §9 |
 | `koyala/db/` | PostgreSQL schema, Alembic migrations, SQL stores, envelope encryption | TDD §6, §9 |
 | `koyala/content/` | Crisis templates, helplines, exercises (**placeholder — needs clinical approval**) | Safety Protocol §5 |
 
@@ -93,9 +93,26 @@ optimistic.
 
 ```
 POST /v1/auth/anonymous            → {user_id, access_token, refresh_token, expires_in}
+POST /v1/auth/otp/request {phone, language} → 202 {request_id, phone (masked), expires_in}
+POST /v1/auth/otp/verify  {request_id, code} → token pair (account created on first sign-in)
 POST /v1/auth/refresh  {refresh_token} → new pair (old refresh token is consumed)
 POST /v1/auth/logout   {refresh_token} → 204, revokes that sign-in's tokens
 ```
+
+Two ways in, no email and no password:
+- **Anonymous**: nothing asked. Data stays on that device's sign-in.
+- **Phone OTP** (Indian mobiles, +91): a 6-digit code by SMS, valid 5 minutes, 5 guesses,
+  single use. Rate limits: one code per 30 s and 5 per hour per number, 20 per hour per
+  IP (429 with `Retry-After`). Same response whether or not the number has an account.
+  Sending the verify call *with* an anonymous account's bearer token adds the phone to
+  that account, keeping its history; a number already on another account gets 409.
+- The phone number is never stored: accounts hold an HMAC of it
+  (`KOYALA_PHONE_HMAC_KEY`) for lookup and a masked form (`+91 ••••••3210`) for display.
+  Codes are stored only as HMACs and purged after 24 h (`python -m koyala.jobs purge-otps`).
+  Deleting the account frees the number.
+- `KOYALA_SMS_PROVIDER=log` (default) writes codes to the log for development and is
+  refused when `KOYALA_ENV=production`. A real provider plugs in as an `SmsSender`
+  (`koyala/auth/otp.py`) plus one line in `koyala/main.py:_default_sms`.
 
 - User endpoints require `Authorization: Bearer <access_token>`; the user id always
   comes from the token.
@@ -104,8 +121,10 @@ POST /v1/auth/logout   {refresh_token} → 204, revokes that sign-in's tokens
   family (that device's sign-in) and returns 401.
 - `KOYALA_JWT_SECRET` (≥ 32 bytes) is required with a database; without one a random
   dev secret is generated at startup.
-- Not yet: phone OTP / email sign-in (needs an SMS provider), rate limiting on
-  sign-up (planned at the API gateway, TDD §3).
+- `KOYALA_PHONE_HMAC_KEY` (≥ 32 chars) is required with a database. Changing it
+  orphans every phone-linked account, so treat it like the master key.
+- Not yet: an SMS provider integration; rate limiting on anonymous sign-up (planned
+  at the API gateway, TDD §3).
 
 ## Run with Docker (whole stack)
 
@@ -190,7 +209,7 @@ export KOYALA_LLM_EFFORT=medium           # optional: low | medium | high
 
 ## Not yet production-ready
 
-- **Auth**: anonymous accounts only; phone/email sign-in and sign-up rate limiting still to do.
+- **Auth**: anonymous and phone OTP sign-in; the SMS provider integration is still to do.
 - **Storage**: PostgreSQL supported; master key is an env var and should move to a cloud KMS. Backups still hold deleted data until they roll off (TDD §12: ≤ 35 days).
 - **LLM**: Claude provider available; redaction does not yet cover person/place names (needs NER).
 - **Risk classifier (C4)**: interface only; lexicon is a placeholder needing clinical/linguistic review.

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hmac
 import json
 import uuid
 from collections.abc import Iterable
@@ -9,14 +10,16 @@ from dataclasses import asdict
 from datetime import UTC, datetime
 from typing import Any
 
-from sqlalchemy import Engine, delete, select, update
+from sqlalchemy import Engine, delete, func, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session as DbSession
 from sqlalchemy.orm import sessionmaker
 
+from koyala.auth.otp import MAX_ATTEMPTS, Challenge
 from koyala.auth.refresh import (
     REFRESH_TTL,
     InvalidRefreshToken,
+    PhoneConflict,
     RefreshTokenReused,
     hash_token,
     new_token,
@@ -27,6 +30,7 @@ from koyala.db.models import (
     ChatSession,
     EscalationRow,
     Message,
+    OtpChallenge,
     RefreshToken,
     RiskEvent,
     RiskStateRow,
@@ -265,6 +269,40 @@ class SqlAuthStore:
     def user_exists(self, user_id: str) -> bool:
         with self._factory() as db:
             return db.get(User, user_id) is not None
+
+    def phone_sign_in(self, phone_lookup: str, phone_masked: str, user_id: str | None) -> str:
+        try:
+            return self._phone_sign_in(phone_lookup, phone_masked, user_id)
+        except IntegrityError:
+            # The same new number verified twice at once: the other request created
+            # the account (or claimed the number) first.
+            return self._phone_sign_in(phone_lookup, phone_masked, user_id)
+
+    def _phone_sign_in(self, phone_lookup: str, phone_masked: str, user_id: str | None) -> str:
+        with self._factory.begin() as db:
+            owner = db.scalars(select(User).where(User.phone_lookup == phone_lookup)).one_or_none()
+            if user_id is None:
+                if owner is not None:
+                    return owner.id
+                new_id = new_user_id("user")
+                user = _ensure_user(db, self._crypto, new_id, auth_type="phone")
+                user.phone_lookup, user.phone_masked = phone_lookup, phone_masked
+                return new_id
+            if owner is not None:
+                if owner.id != user_id:
+                    raise PhoneConflict("phone belongs to another account")
+                return user_id
+            user = db.get(User, user_id, with_for_update=True)
+            if user is None:
+                raise PhoneConflict("account no longer exists")
+            if user.phone_lookup is not None:
+                raise PhoneConflict("account already has a different phone")
+            user.phone_lookup, user.phone_masked, user.auth_type = (
+                phone_lookup,
+                phone_masked,
+                "phone",
+            )
+            return user_id
 
     def revoke(self, raw: str) -> None:
         with self._factory.begin() as db:
@@ -627,6 +665,7 @@ class SqlPrivacyStore:
             user_info = {
                 "id": user.id,
                 "auth_type": user.auth_type,
+                "phone": user.phone_masked,
                 "created_at": _utc(user.created_at).isoformat(),
             }
         records = [
@@ -645,6 +684,11 @@ class SqlPrivacyStore:
         # Explicit deletes in dependency order: correct even where the database
         # does not enforce ON DELETE CASCADE (e.g. SQLite without the pragma).
         with self._factory.begin() as db:
+            user = db.get(User, user_id)
+            if user is not None and user.phone_lookup is not None:
+                db.execute(
+                    delete(OtpChallenge).where(OtpChallenge.phone_lookup == user.phone_lookup)
+                )
             session_ids = select(ChatSession.id).where(ChatSession.user_id == user_id)
             db.execute(delete(Message).where(Message.session_id.in_(session_ids)))
             for model in (
@@ -657,3 +701,63 @@ class SqlPrivacyStore:
             ):
                 db.execute(delete(model).where(model.user_id == user_id))
             db.execute(delete(User).where(User.id == user_id))
+
+
+class SqlOtpStore:
+    def __init__(self, factory: sessionmaker[DbSession]) -> None:
+        self._factory = factory
+
+    def add(self, challenge: Challenge) -> None:
+        with self._factory.begin() as db:
+            db.add(OtpChallenge(**asdict(challenge)))
+
+    def recent_for_phone(self, phone_lookup: str, since: datetime) -> list[datetime]:
+        with self._factory() as db:
+            rows = db.scalars(
+                select(OtpChallenge.created_at)
+                .where(OtpChallenge.phone_lookup == phone_lookup, OtpChallenge.created_at >= since)
+                .order_by(OtpChallenge.created_at.desc())
+            )
+            return [_utc(t) for t in rows]
+
+    def count_for_ip(self, ip_hash: str, since: datetime) -> int:
+        with self._factory() as db:
+            return db.scalar(
+                select(func.count())
+                .select_from(OtpChallenge)
+                .where(OtpChallenge.ip_hash == ip_hash, OtpChallenge.created_at >= since)
+            )
+
+    def attempt(self, challenge_id: str, code_hash: str, now: datetime) -> Challenge | None:
+        with self._factory.begin() as db:
+            row = db.get(OtpChallenge, challenge_id, with_for_update=True)
+            if (
+                row is None
+                or row.consumed_at is not None
+                or now >= _utc(row.expires_at)
+                or row.attempts >= MAX_ATTEMPTS
+            ):
+                return None
+            row.attempts += 1
+            if not hmac.compare_digest(row.code_hash, code_hash):
+                return None
+            row.consumed_at = now
+            return Challenge(
+                id=row.id,
+                phone_lookup=row.phone_lookup,
+                phone_masked=row.phone_masked,
+                code_hash=row.code_hash,
+                ip_hash=row.ip_hash,
+                created_at=_utc(row.created_at),
+                expires_at=_utc(row.expires_at),
+                attempts=row.attempts,
+                consumed_at=now,
+            )
+
+    def purge(self, before: datetime) -> int:
+        with self._factory.begin() as db:
+            return db.execute(delete(OtpChallenge).where(OtpChallenge.created_at < before)).rowcount
+
+    def delete_phone(self, phone_lookup: str) -> None:
+        with self._factory.begin() as db:
+            db.execute(delete(OtpChallenge).where(OtpChallenge.phone_lookup == phone_lookup))

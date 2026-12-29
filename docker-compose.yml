@@ -10,6 +10,8 @@ x-koyala-env: &koyala-env
   KOYALA_DATABASE_URL: postgresql+psycopg://koyala:koyala-dev-only@db:5432/koyala
   KOYALA_MASTER_KEY: ${KOYALA_MASTER_KEY:?run ./scripts/dev-env.sh first}
   KOYALA_JWT_SECRET: ${KOYALA_JWT_SECRET:?run ./scripts/dev-env.sh first}
+  KOYALA_PHONE_HMAC_KEY: ${KOYALA_PHONE_HMAC_KEY:?run ./scripts/dev-env.sh (it adds the key to an existing .env)}
+  KOYALA_SMS_PROVIDER: ${KOYALA_SMS_PROVIDER:-log}
   KOYALA_LLM_PROVIDER: ${KOYALA_LLM_PROVIDER:-stub}
   KOYALA_RISK_JUDGE: ${KOYALA_RISK_JUDGE:-off}
   ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
