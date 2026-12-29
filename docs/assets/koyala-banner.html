@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Koyala banner</title>
+<!-- Source for koyala-banner.png. See README.md in this folder for how to re-export. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@400;600&family=Inter:wght@400;500;600&family=Noto+Sans+Devanagari:wght@500&family=Noto+Sans+Telugu:wght@500&display=block" rel="stylesheet">
+<style>
+
+  :root {
+    --ink: #1B2A33;
+    --muted: #55656E;
+    --teal: #2E7A6B;
+    --teal-soft: #E1EFE9;
+    --coral: #E27556;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1280px; height: 640px; overflow: hidden; background: #FFF8F0; }
+  .banner { position: relative; width: 1280px; height: 640px; overflow: hidden;
+    background: linear-gradient(100deg, #FFFAF4 0%, #FFF4E8 55%, #FFE9D8 100%); }
+  .art { position: absolute; inset: 0; }
+
+  .copy { position: absolute; left: 80px; top: 74px; width: 600px; font-family: "Inter", sans-serif; color: var(--ink); }
+  .eyebrow { display: inline-flex; align-items: center; gap: 10px; padding: 8px 16px 8px 12px; border-radius: 999px;
+    background: var(--teal-soft); color: var(--teal); font-size: 15px; font-weight: 600; letter-spacing: .02em; }
+  .eyebrow i { width: 8px; height: 8px; border-radius: 50%; background: var(--teal); box-shadow: 0 0 0 4px rgba(46,122,107,.18); }
+  h1 { font-family: "Fraunces", serif; font-weight: 600; font-size: 112px; line-height: 1; letter-spacing: -0.025em;
+    margin: 26px 0 18px -4px; color: var(--ink); }
+  h1 .dot { color: var(--coral); }
+  .lede { font-size: 22px; line-height: 1.5; color: var(--muted); max-width: 520px; }
+  .lede b { color: var(--ink); font-weight: 500; }
+  .deva { font-family: "Noto Sans Devanagari", sans-serif; }
+  .telu { font-family: "Noto Sans Telugu", sans-serif; }
+
+  .features { display: grid; grid-template-columns: repeat(2, max-content); gap: 16px 34px; margin-top: 34px; }
+  .feat { display: flex; align-items: center; gap: 12px; font-size: 17px; font-weight: 500; color: var(--ink); }
+  .feat svg { width: 36px; height: 36px; flex: none; }
+
+  .closing { position: absolute; left: 80px; bottom: 56px; display: flex; align-items: baseline; gap: 18px; color: var(--ink); }
+  .closing .en { font-family: "Fraunces", serif; font-size: 30px; font-weight: 400; }
+  .closing .sep { width: 28px; height: 2px; background: var(--coral); align-self: center; border-radius: 2px; }
+  .closing .alt { font-size: 18px; color: var(--muted); display: flex; gap: 14px; }
+</style>
+</head>
+<body>
+<div class="banner">
+  <svg class="art" viewBox="0 0 1280 640" width="1280" height="640" aria-hidden="true">
+    <defs>
+      <radialGradient id="sun" cx="50%" cy="45%" r="60%">
+        <stop offset="0%" stop-color="#FFE3BF"/>
+        <stop offset="60%" stop-color="#FFC79E"/>
+        <stop offset="100%" stop-color="#F9A882"/>
+      </radialGradient>
+      <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#FFD9B8" stop-opacity=".9"/>
+        <stop offset="100%" stop-color="#FFD9B8" stop-opacity="0"/>
+      </radialGradient>
+      <linearGradient id="plumage" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#2A3450"/>
+        <stop offset="100%" stop-color="#141A29"/>
+      </linearGradient>
+      <linearGradient id="sheen" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#46598A" stop-opacity=".9"/>
+        <stop offset="100%" stop-color="#1A2135" stop-opacity="0"/>
+      </linearGradient>
+      <linearGradient id="bark" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0%" stop-color="#7A5A45"/>
+        <stop offset="100%" stop-color="#5B4031"/>
+      </linearGradient>
+      <linearGradient id="leaf" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#7FB394"/>
+        <stop offset="100%" stop-color="#3E7A62"/>
+      </linearGradient>
+      <linearGradient id="leaf2" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#A9CDB2"/>
+        <stop offset="100%" stop-color="#5E9A7E"/>
+      </linearGradient>
+      <symbol id="lf" viewBox="-50 -16 100 32" overflow="visible">
+        <path d="M-48 0 C -22 -18, 22 -18, 48 0 C 22 18, -22 18, -48 0 Z"/>
+      </symbol>
+    </defs>
+
+    <!-- dawn: glow, sun, song rings -->
+    <circle cx="1010" cy="300" r="380" fill="url(#glow)"/>
+    <g fill="none" stroke="#E9A27F" stroke-linecap="round">
+      <circle cx="1010" cy="300" r="262" stroke-opacity=".35" stroke-width="1.5"/>
+      <circle cx="1010" cy="300" r="318" stroke-opacity=".22" stroke-width="1.5" stroke-dasharray="2 10"/>
+      <circle cx="1010" cy="300" r="380" stroke-opacity=".14" stroke-width="1.5"/>
+    </g>
+    <circle cx="1010" cy="300" r="214" fill="url(#sun)"/>
+
+    <!-- branch -->
+    <path d="M1300 498 C 1180 470, 1060 452, 940 452 C 860 452, 800 440, 742 414"
+          fill="none" stroke="url(#bark)" stroke-width="15" stroke-linecap="round"/>
+    <path d="M742 414 C 724 405, 708 392, 696 376" fill="none" stroke="#7A5A45" stroke-width="7" stroke-linecap="round"/>
+    <path d="M1120 468 C 1150 440, 1172 420, 1210 408" fill="none" stroke="#6A4C3B" stroke-width="8" stroke-linecap="round"/>
+
+    <!-- leaves -->
+    <g>
+      <use href="#lf" x="-50" y="-16" width="100" height="32" fill="url(#leaf)"  transform="translate(1222 396) rotate(-24) scale(.95)"/>
+      <use href="#lf" x="-50" y="-16" width="100" height="32" fill="url(#leaf2)" transform="translate(1188 380) rotate(-62) scale(.8)"/>
+      <use href="#lf" x="-50" y="-16" width="100" height="32" fill="url(#leaf)"  transform="translate(1250 452) rotate(14) scale(.85)"/>
+      <use href="#lf" x="-50" y="-16" width="100" height="32" fill="url(#leaf2)" transform="translate(1140 498) rotate(38) scale(.75)"/>
+      <use href="#lf" x="-50" y="-16" width="100" height="32" fill="url(#leaf)"  transform="translate(672 356) rotate(-50) scale(.75)"/>
+      <use href="#lf" x="-50" y="-16" width="100" height="32" fill="url(#leaf2)" transform="translate(712 360) rotate(-118) scale(.6)"/>
+    </g>
+    <!-- blossoms -->
+    <g fill="#E27556">
+      <circle cx="1100" cy="456" r="7"/><circle cx="1112" cy="448" r="5" fill="#F0A07F"/>
+      <circle cx="862" cy="440" r="6"/><circle cx="1196" cy="412" r="5" fill="#F0A07F"/>
+    </g>
+
+    <!-- koel, facing left toward the words -->
+    <g transform="translate(962 452) scale(1.1)">
+      <!-- tail: two graduated feathers, rounded tips -->
+      <path d="M40 -66 C 80 -36, 104 24, 112 112 C 113 122, 104 127, 97 121 C 88 56, 66 0, 24 -44 Z" fill="#1A2133"/>
+      <path d="M48 -62 C 88 -30, 114 32, 126 120 C 127 130, 118 136, 110 130 C 98 62, 74 4, 30 -40 Z" fill="#141A29"/>
+      <path d="M52 -54 C 86 -24, 106 30, 116 112" fill="none" stroke="#3A4874" stroke-opacity=".55" stroke-width="1.6"/>
+      <!-- legs and toes -->
+      <g stroke="#8B8F7A" stroke-width="4.5" stroke-linecap="round" fill="none">
+        <path d="M-40 -18 L -44 -1"/><path d="M-52 0 L -36 0"/>
+        <path d="M-16 -16 L -14 -1"/><path d="M-24 0 L -6 0"/>
+      </g>
+      <!-- body -->
+      <path d="M-96 -166
+               C -92 -188, -72 -200, -52 -196
+               C -34 -192, -24 -180, -20 -166
+               C -14 -146, 10 -122, 34 -96
+               C 50 -80, 62 -66, 72 -54
+               C 54 -30, 18 -14, -18 -14
+               C -58 -14, -86 -46, -92 -90
+               C -96 -120, -90 -140, -94 -150
+               C -96 -156, -97 -161, -96 -166 Z" fill="url(#plumage)"/>
+      <!-- wing -->
+      <path d="M-50 -142 C -12 -136, 28 -104, 68 -56 C 30 -44, -20 -58, -56 -100 C -62 -116, -60 -132, -50 -142 Z" fill="url(#sheen)"/>
+      <path d="M-40 -116 C -10 -104, 18 -84, 44 -60" fill="none" stroke="#6176B0" stroke-opacity=".4" stroke-width="1.8"/>
+      <path d="M-30 -94 C -6 -84, 14 -70, 30 -56" fill="none" stroke="#6176B0" stroke-opacity=".3" stroke-width="1.6"/>
+      <!-- beak -->
+      <path d="M-95 -170 C -108 -169, -122 -163, -131 -155 C -119 -152, -106 -151, -94 -151 Z" fill="#C9D3A6"/>
+      <path d="M-131 -155 C -118 -158, -106 -159, -95 -160" fill="none" stroke="#97A276" stroke-width="1.2"/>
+      <!-- eye -->
+      <circle cx="-70" cy="-172" r="6.5" fill="#D3263B"/>
+      <circle cx="-70" cy="-172" r="3.2" fill="#2A0A10"/>
+      <circle cx="-68.6" cy="-173.6" r="1.3" fill="#fff"/>
+    </g>
+  </svg>
+
+  <div class="copy">
+    <span class="eyebrow"><i></i>AI-assisted mental health companion</span>
+    <h1>Koyala<span class="dot">.</span></h1>
+    <p class="lede">A calm, confidential space to talk, any time.<br>In <b>English</b>, <b class="deva">हिन्दी</b> and <b class="telu">తెలుగు</b>.</p>
+
+    <div class="features">
+      <div class="feat">
+        <svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="18" fill="#E1EFE9"/>
+          <path d="M11 13.5a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3h-5l-4 3v-3.2a3 3 0 0 1-2-2.8z" fill="none" stroke="#2E7A6B" stroke-width="1.8" stroke-linejoin="round"/>
+          <circle cx="15" cy="16.5" r="1.1" fill="#2E7A6B"/><circle cx="18" cy="16.5" r="1.1" fill="#2E7A6B"/><circle cx="21" cy="16.5" r="1.1" fill="#2E7A6B"/></svg>
+        Chat confidentially
+      </div>
+      <div class="feat">
+        <svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="18" fill="#FCE6DC"/>
+          <path d="M18 25.5s-7-4.3-7-9.2A3.8 3.8 0 0 1 18 14a3.8 3.8 0 0 1 7 2.3c0 4.9-7 9.2-7 9.2z" fill="none" stroke="#D2633F" stroke-width="1.8" stroke-linejoin="round"/></svg>
+        Feel better every day
+      </div>
+      <div class="feat">
+        <svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="18" fill="#E1EFE9"/>
+          <path d="M18 26v-8" stroke="#2E7A6B" stroke-width="1.8" stroke-linecap="round"/>
+          <path d="M18 18c0-4 2.6-6.5 7-6.5 0 4-2.6 6.5-7 6.5z" fill="none" stroke="#2E7A6B" stroke-width="1.8" stroke-linejoin="round"/>
+          <path d="M18 20.5c0-3-2-5-5.5-5 0 3 2 5 5.5 5z" fill="none" stroke="#2E7A6B" stroke-width="1.8" stroke-linejoin="round"/></svg>
+        Build healthy habits
+      </div>
+      <div class="feat">
+        <svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="18" fill="#FCE6DC"/>
+          <circle cx="18" cy="18" r="4" fill="none" stroke="#D2633F" stroke-width="1.8"/>
+          <g stroke="#D2633F" stroke-width="1.8" stroke-linecap="round">
+            <path d="M18 9.5v2.2M18 24.3v2.2M9.5 18h2.2M24.3 18h2.2M12 12l1.6 1.6M22.4 22.4l1.6 1.6M12 24l1.6-1.6M22.4 13.6l1.6-1.6"/></g></svg>
+        A brighter you
+      </div>
+    </div>
+  </div>
+
+  <div class="closing">
+    <span class="en">You’re not alone.</span>
+    <span class="sep"></span>
+    <span class="alt"><span class="deva">आप अकेले नहीं हैं</span><span class="telu">మీరు ఒంటరివారు కాదు</span></span>
+  </div>
+</div>
+</body>
+</html>
