@@ -103,7 +103,8 @@ Two ways in, no email and no password:
 - **Anonymous**: nothing asked. Data stays on that device's sign-in.
 - **Phone OTP** (Indian mobiles, +91): a 6-digit code by SMS, valid 5 minutes, 5 guesses,
   single use. Rate limits: one code per 30 s and 5 per hour per number, 20 per hour per
-  IP (429 with `Retry-After`). Same response whether or not the number has an account.
+  IP (429 with `Retry-After`). Behind a load balancer set `KOYALA_PROXY_HOPS` (1 on Cloud
+  Run) so the IP comes from `X-Forwarded-For` without trusting client-forged entries. Same response whether or not the number has an account.
   Sending the verify call *with* an anonymous account's bearer token adds the phone to
   that account, keeping its history; a number already on another account gets 409.
 - The phone number is never stored: accounts hold an HMAC of it

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Request
@@ -52,6 +53,22 @@ def _auth(request: Request) -> AuthService:
 
 def _otp(request: Request) -> OtpService:
     return request.app.state.otp
+
+
+def client_ip(request: Request) -> str:
+    """The caller's IP, for rate limiting.
+
+    KOYALA_PROXY_HOPS is the number of trusted proxies in front of the app (1 on
+    Cloud Run). Each appends the address it saw to X-Forwarded-For, so the real
+    client is that many entries from the right; anything further left was sent
+    by the client and can be forged.
+    """
+    hops = int(os.environ.get("KOYALA_PROXY_HOPS", "0"))
+    forwarded = [p.strip() for p in request.headers.get("x-forwarded-for", "").split(",")]
+    forwarded = [p for p in forwarded if p]
+    if hops > 0 and len(forwarded) >= hops:
+        return forwarded[-hops]
+    return request.client.host if request.client else "unknown"
 
 
 def _out(pair: TokenPair) -> TokenOut:
@@ -117,9 +134,8 @@ def request_otp(
 
     Same response whether or not the number has an account.
     """
-    client_ip = request.client.host if request.client else "unknown"
     try:
-        challenge = otp.request(body.phone, client_ip, body.language)
+        challenge = otp.request(body.phone, client_ip(request), body.language)
     except InvalidPhone as e:
         raise HTTPException(status_code=422, detail=str(e)) from None
     except RateLimited as e:
