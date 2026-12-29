@@ -26,6 +26,13 @@ class AuthService:
         user_id = self._store.create_anonymous_user()
         return self._pair(user_id, self._store.issue_refresh(user_id))
 
+    def sign_in_phone(
+        self, phone_lookup: str, phone_masked: str, current_user: str | None = None
+    ) -> TokenPair:
+        """Sign in (or attach the phone to `current_user`) after an OTP was verified."""
+        user_id = self._store.phone_sign_in(phone_lookup, phone_masked, current_user)
+        return self._pair(user_id, self._store.issue_refresh(user_id))
+
     def refresh(self, refresh_token: str) -> TokenPair:
         try:
             user_id, new_refresh = self._store.rotate(refresh_token)

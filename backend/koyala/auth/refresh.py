@@ -26,6 +26,10 @@ class RefreshTokenReused(InvalidRefreshToken):
     pass
 
 
+class PhoneConflict(Exception):
+    """The phone number belongs to another account, or this account has another number."""
+
+
 def new_token() -> str:
     return secrets.token_urlsafe(32)
 
@@ -34,8 +38,8 @@ def hash_token(raw: str) -> str:
     return hashlib.sha256(raw.encode()).hexdigest()
 
 
-def new_user_id() -> str:
-    return f"anon_{uuid.uuid4().hex}"
+def new_user_id(prefix: str = "anon") -> str:
+    return f"{prefix}_{uuid.uuid4().hex}"
 
 
 class AuthStore(Protocol):
@@ -55,6 +59,16 @@ class AuthStore(Protocol):
 
     def user_exists(self, user_id: str) -> bool: ...
 
+    def phone_sign_in(self, phone_lookup: str, phone_masked: str, user_id: str | None) -> str:
+        """Return the account for a verified phone.
+
+        With `user_id` (a signed-in anonymous account), attach the phone to that
+        account. Without it, return the phone's account, creating one if new.
+        Raises PhoneConflict if the phone is another account's, or `user_id`
+        already has a different phone.
+        """
+        ...
+
 
 @dataclass
 class _Record:
@@ -69,6 +83,7 @@ class InMemoryAuthStore:
     def __init__(self) -> None:
         self._tokens: dict[str, _Record] = {}
         self._users: set[str] = set()
+        self._phones: dict[str, str] = {}  # phone lookup hash -> user id
         self._lock = threading.Lock()
 
     def create_anonymous_user(self) -> str:
@@ -119,7 +134,28 @@ class InMemoryAuthStore:
         with self._lock:
             return user_id in self._users
 
+    def phone_sign_in(self, phone_lookup: str, phone_masked: str, user_id: str | None) -> str:
+        with self._lock:
+            owner = self._phones.get(phone_lookup)
+            if user_id is None:
+                if owner is None:
+                    owner = new_user_id("user")
+                    self._users.add(owner)
+                    self._phones[phone_lookup] = owner
+                return owner
+            if owner == user_id:
+                return user_id
+            if owner is not None or user_id in self._phones.values():
+                raise PhoneConflict("phone belongs to another account")
+            self._phones[phone_lookup] = user_id
+            return user_id
+
+    def phone_lookup_of(self, user_id: str) -> str | None:
+        with self._lock:
+            return next((p for p, u in self._phones.items() if u == user_id), None)
+
     def delete_user(self, user_id: str) -> None:
         with self._lock:
             self._users.discard(user_id)
+            self._phones = {p: u for p, u in self._phones.items() if u != user_id}
             self._tokens = {h: r for h, r in self._tokens.items() if r.user_id != user_id}

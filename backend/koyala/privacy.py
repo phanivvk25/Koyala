@@ -90,7 +90,8 @@ def assemble(
 class InMemoryPrivacyStore:
     """Composes the in-memory stores' export_user / delete_user methods."""
 
-    def __init__(self, sessions, risk_states, auth, tracking, escalations) -> None:
+    def __init__(self, sessions, risk_states, auth, tracking, escalations, otp=None) -> None:
+        self._otp = otp
         self._sessions = sessions
         self._risk_states = risk_states
         self._auth = auth
@@ -108,6 +109,9 @@ class InMemoryPrivacyStore:
         )
 
     def delete(self, user_id: str) -> None:
+        phone = self._auth.phone_lookup_of(user_id)
+        if self._otp is not None and phone is not None:
+            self._otp.delete_phone(phone)
         for store in (
             self._sessions,
             self._tracking,

@@ -31,8 +31,13 @@ class User(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     # Per-user data key, wrapped by the master key (koyala.db.crypto).
     dek_wrapped: Mapped[bytes] = mapped_column(LargeBinary)
-    # How the account was created: "anonymous" now; "phone" / "email" / "sso" later.
+    # How the account signs in: "anonymous" or "phone".
     auth_type: Mapped[str] = mapped_column(String(16), server_default="anonymous")
+    # Keyed hash of the E.164 number (koyala.auth.phone); the number itself is never stored.
+    phone_lookup: Mapped[str | None] = mapped_column(
+        String(64), unique=True, index=True, nullable=True
+    )
+    phone_masked: Mapped[str | None] = mapped_column(String(32), nullable=True)
 
 
 class ChatSession(Base):
@@ -136,3 +141,23 @@ class EscalationRow(Base):
     connected_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     closed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     sla_breached: Mapped[bool] = mapped_column(Boolean, default=False)
+
+
+class OtpChallenge(Base):
+    """Phone sign-in codes (koyala.auth.otp). Only hashes; purged after 24 hours."""
+
+    __tablename__ = "otp_challenges"
+    __table_args__ = (
+        Index("ix_otp_challenges_phone_created", "phone_lookup", "created_at"),
+        Index("ix_otp_challenges_ip_created", "ip_hash", "created_at"),
+    )
+
+    id: Mapped[str] = mapped_column(String(32), primary_key=True)
+    phone_lookup: Mapped[str] = mapped_column(String(64))
+    phone_masked: Mapped[str] = mapped_column(String(32))
+    code_hash: Mapped[str] = mapped_column(String(64))
+    ip_hash: Mapped[str] = mapped_column(String(64))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    attempts: Mapped[int] = mapped_column(SmallInteger, default=0)
+    consumed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

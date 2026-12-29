@@ -9,6 +9,8 @@ All `/v1` endpoints except the public ones need `Authorization: Bearer <access_t
 | Method | Path | Notes |
 |---|---|---|
 | POST | `/v1/auth/anonymous` | Create an anonymous account → `user_id`, `access_token` (15 min), `refresh_token` (30 days) |
+| POST | `/v1/auth/otp/request` | `{phone, language}` → 202 `{request_id, phone (masked), expires_in}`; texts a 6-digit code. 422 for a non-Indian/invalid number, 429 + `Retry-After` when rate limited |
+| POST | `/v1/auth/otp/verify` | `{request_id, code}` → token pair; creates the account on first sign-in. With an anonymous bearer token, adds the phone to that account. 400 wrong/expired code, 409 number on another account |
 | POST | `/v1/auth/refresh` | `{refresh_token}` → new pair; the old refresh token is consumed. Reusing one revokes that sign-in |
 | POST | `/v1/auth/logout` | `{refresh_token}` → 204 |
 

@@ -23,6 +23,7 @@ from koyala.db.stores import (
     HISTORY_WINDOW,
     SqlAuthStore,
     SqlEscalationStore,
+    SqlOtpStore,
     SqlPrivacyStore,
     SqlRiskStateStore,
     SqlSessionStore,
@@ -231,6 +232,7 @@ def test_risk_events_audit_trail(db):
 
 
 JWT_SECRET = "test-secret-" + "x" * 40
+PHONE_KEY = "test-phone-key-" + "y" * 40
 
 
 def _sql_stores(db_url, crypto):
@@ -244,13 +246,20 @@ def _sql_stores(db_url, crypto):
         tracking,
         escalations,
         SqlPrivacyStore(factory, crypto, tracking, escalations),
+        SqlOtpStore(factory),
         persistent=True,
     )
 
 
 def test_state_survives_app_restart(db_url, crypto):
     def app():
-        return TestClient(create_app(stores=_sql_stores(db_url, crypto), jwt_secret=JWT_SECRET))
+        return TestClient(
+            create_app(
+                stores=_sql_stores(db_url, crypto),
+                jwt_secret=JWT_SECRET,
+                phone_hmac_key=PHONE_KEY,
+            )
+        )
 
     first = app()
     tokens = first.post("/v1/auth/anonymous").json()

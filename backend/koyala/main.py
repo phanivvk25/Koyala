@@ -7,9 +7,13 @@ KOYALA_RISK_JUDGE=anthropic adds the LLM risk judge (raise-only second opinion
 on risk; needs Anthropic credentials). Default: off.
 
 KOYALA_DATABASE_URL (e.g. postgresql+psycopg://user:pass@host/koyala) switches
-storage from in-memory to the database; KOYALA_MASTER_KEY and
-KOYALA_JWT_SECRET are then required. Run migrations first:
+storage from in-memory to the database; KOYALA_MASTER_KEY, KOYALA_JWT_SECRET
+and KOYALA_PHONE_HMAC_KEY are then required. Run migrations first:
 python -m koyala.db.migrate
+
+KOYALA_SMS_PROVIDER selects how phone sign-in codes are sent: "log" (default;
+development only, writes the code to the log). KOYALA_ENV=production refuses
+"log", so production needs a real provider configured.
 """
 
 from __future__ import annotations
@@ -27,6 +31,8 @@ from koyala.api.escalation_routes import router as escalation_router
 from koyala.api.privacy_routes import router as privacy_router
 from koyala.api.routes import router
 from koyala.api.tracking_routes import router as tracking_router
+from koyala.auth.otp import InMemoryOtpStore, LogSmsSender, OtpService, OtpStore, SmsSender
+from koyala.auth.phone import PhoneHasher
 from koyala.auth.refresh import AuthStore, InMemoryAuthStore
 from koyala.auth.service import AuthService
 from koyala.auth.tokens import TokenService
@@ -58,6 +64,7 @@ class Stores:
     tracking: TrackingStore
     escalations: EscalationStore
     privacy: PrivacyStore
+    otp: OtpStore
     persistent: bool = False
 
 
@@ -88,14 +95,16 @@ def _default_stores() -> Stores:
     if not url:
         sessions, risk, auth = InMemorySessionStore(), InMemoryRiskStateStore(), InMemoryAuthStore()
         tracking, escalations = InMemoryTrackingStore(), InMemoryEscalationStore()
-        privacy = InMemoryPrivacyStore(sessions, risk, auth, tracking, escalations)
-        return Stores(sessions, risk, auth, tracking, escalations, privacy)
+        otp = InMemoryOtpStore()
+        privacy = InMemoryPrivacyStore(sessions, risk, auth, tracking, escalations, otp)
+        return Stores(sessions, risk, auth, tracking, escalations, privacy, otp)
     from sqlalchemy import create_engine
 
     from koyala.db.crypto import Crypto
     from koyala.db.stores import (
         SqlAuthStore,
         SqlEscalationStore,
+        SqlOtpStore,
         SqlPrivacyStore,
         SqlRiskStateStore,
         SqlSessionStore,
@@ -114,6 +123,7 @@ def _default_stores() -> Stores:
         tracking,
         escalations,
         SqlPrivacyStore(factory, crypto, tracking, escalations),
+        SqlOtpStore(factory),
         persistent=True,
     )
 
@@ -129,6 +139,26 @@ def _jwt_secret(persistent: bool) -> str:
     return secrets.token_urlsafe(48)
 
 
+def _phone_hmac_key(persistent: bool) -> str:
+    key = os.environ.get("KOYALA_PHONE_HMAC_KEY")
+    if key:
+        return key
+    if persistent:
+        # Changing this key orphans every phone-linked account, so never default it.
+        raise RuntimeError("KOYALA_PHONE_HMAC_KEY is required when a database is configured")
+    log.warning("KOYALA_PHONE_HMAC_KEY not set; using a random development key")
+    return secrets.token_urlsafe(48)
+
+
+def _default_sms() -> SmsSender:
+    provider = os.environ.get("KOYALA_SMS_PROVIDER", "log")
+    if provider == "log":
+        if os.environ.get("KOYALA_ENV") == "production":
+            raise RuntimeError("KOYALA_SMS_PROVIDER=log is not allowed in production")
+        return LogSmsSender()
+    raise ValueError(f"unknown KOYALA_SMS_PROVIDER: {provider}")
+
+
 def create_app(
     llm: LLMProvider | None = None,
     classifier: RiskClassifier | None = None,
@@ -136,11 +166,18 @@ def create_app(
     jwt_secret: str | None = None,
     partner: CrisisPartner | None = None,
     pager: Pager | None = None,
+    sms: SmsSender | None = None,
+    phone_hmac_key: str | None = None,
 ) -> FastAPI:
     app = FastAPI(title="Koyala API", version="0.1.0")
     stores = stores or _default_stores()
     tokens = TokenService(jwt_secret or _jwt_secret(stores.persistent))
     app.state.auth = AuthService(tokens, stores.auth)
+    app.state.otp = OtpService(
+        stores.otp,
+        sms or _default_sms(),
+        PhoneHasher(phone_hmac_key or _phone_hmac_key(stores.persistent)),
+    )
     app.state.risk_states = stores.risk_states
     app.state.sessions = stores.sessions
     app.state.tracking = stores.tracking
