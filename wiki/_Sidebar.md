@@ -4,6 +4,7 @@
 - [[Getting Started]]
 - [[Configuration]]
 - [[API Reference]]
+- [[Deployment]]
 
 **How it works**
 - [[Architecture]]

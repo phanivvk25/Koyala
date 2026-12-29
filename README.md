@@ -32,6 +32,8 @@ pytest -q
 uvicorn koyala.main:app --reload   # API docs at http://localhost:8000/docs
 ```
 
+Whole stack in Docker: `./scripts/dev-env.sh && docker compose up --build`. Cloud: [`infra/gcp/`](infra/gcp/README.md) (Terraform, Google Cloud Mumbai).
+
 More: [Getting Started](https://github.com/phanivvk25/Koyala/wiki/Getting-Started) · [Configuration](https://github.com/phanivvk25/Koyala/wiki/Configuration) · [API Reference](https://github.com/phanivvk25/Koyala/wiki/API-Reference)
 
 ## Documentation
