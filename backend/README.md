@@ -89,6 +89,24 @@ Measure it before enabling: `python -m koyala.evals.risk_eval --judge`
 against — the starter set was written by the same author, so its numbers will be
 optimistic.
 
+## Languages
+
+English, Hindi (`hi`) and Telugu (`te`). Set the session's `language` when creating it
+(`POST /v1/sessions {"language": "te"}`); other codes are rejected.
+
+- Crisis and follow-up templates, buttons, system replies and exercises exist in all three
+  (`koyala/content/`). Hindi and Telugu are **draft translations** awaiting native-speaker
+  clinical review, like the English (`approved: false`).
+- Fixed texts follow the script the user writes in: a message in Telugu script gets the
+  Telugu crisis template even in an English session (`koyala/dialogue/language.py`).
+  Romanised Hindi/Telugu can't be told from English by script, so they use the session's
+  language.
+- The model is told the chosen language and to reply in the language and script of the
+  user's latest message, including romanised and code-mixed text.
+- Risk lexicon, exercise/stop intents and the output guard cover Hindi and Telugu in native
+  script and romanised. Indirect phrasings are mostly missed by the lexicon (see the risk
+  eval); that needs the judge and a trained classifier.
+
 ## Authentication
 
 ```

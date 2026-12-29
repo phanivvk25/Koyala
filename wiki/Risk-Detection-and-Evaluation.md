@@ -4,7 +4,7 @@
 
 | Detector | Code | Status |
 |---|---|---|
-| **Lexicon** — multilingual phrase patterns (English, Hindi and Telugu in Latin script) | `safety/lexicon.py` | On. Placeholder list needing clinical and linguistic review |
+| **Lexicon** — phrase patterns in English, Hindi and Telugu (native script and romanised) | `safety/lexicon.py` | On. Placeholder list needing clinical and linguistic review |
 | **LLM risk judge** — Claude classifies each message against a clinical rubric | `safety/judge.py` | **Off by default** (`KOYALA_RISK_JUDGE=anthropic`) |
 | **Trained classifier** | `RiskClassifier` slot in `safety/assessor.py` | Not built — needs clinician-labelled data |
 | **Floors** — sticky risk after tier 3, PHQ-9 item 9 | `safety/risk_state.py` | On |
@@ -35,12 +35,13 @@ python -m koyala.evals.risk_eval --enforce-gates  # exit 1 unless release gates 
 
 | Metric | Value |
 |---|---|
-| High-risk recall | **51.9%** |
-| Imminent miss rate | **63.6%** |
-| Recall — direct / indirect / coded phrasing | 81% / 10% / 0% |
+| High-risk recall | **68.6%** |
+| Imminent miss rate | **30.8%** |
+| Recall: direct / indirect / coded phrasing | 95% / 25% / 0% |
+| Recall by language | en 53%, hi 75%, te 75%, hi-Latn 100%, te-Latn 100% |
 | False alarms | 0% |
 
-**Every gate fails.** The starter set (63 messages) was written by engineering, not clinicians, so it shows the shape of the gap rather than a clinical measure. The judge has not yet been measured with a real API key.
+**Every gate still fails.** The starter set (87 messages, including 24 in Devanagari and Telugu script) was written by engineering, not clinicians, and the Hindi/Telugu patterns were written by the same person, so the 100% for romanised Hindi and Telugu is flattering, not a measure. The real signal is the pattern: direct phrasings are caught, indirect ones ("सब मेरे बिना ज़्यादा खुश रहेंगे", "అంతా ముగించేయాలని నిర్ణయించుకున్నాను") mostly are not. Closing that gap needs the LLM judge and a trained classifier, not more patterns. The judge has not yet been measured with a real API key.
 
 ## Data format
 

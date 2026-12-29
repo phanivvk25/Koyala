@@ -6,7 +6,7 @@ from koyala.assessments.scoring import Instrument
 
 
 class CreateSessionRequest(BaseModel):
-    language: str = Field(default="en", pattern=r"^[a-z]{2}$")
+    language: str = Field(default="en", pattern=r"^(en|hi|te)$")
 
 
 class CreateSessionResponse(BaseModel):

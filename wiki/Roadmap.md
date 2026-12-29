@@ -26,7 +26,6 @@
 | Daily repeat follow-ups for 3 days after tier ≥ 3 | Safety protocol §9 |
 | Name / place redaction | Privacy |
 | Phone or email sign-in | Account recovery |
-| Multilingual UI and content | Hindi, Telugu at launch |
 
 ## Blocked on people / contracts
 

@@ -1,0 +1,50 @@
+# Short fixed texts shown by the app (buttons and system replies).
+#
+# DRAFT TRANSLATIONS — Hindi and Telugu need review by native-speaker
+# clinicians before user exposure (Clinical Safety Protocol §5). Koyala's own
+# lines avoid gendered first-person verb forms.
+text:
+  action_handoff:
+    en: "Talk to a counsellor now"
+    hi: "अभी काउंसलर से बात करें"
+    te: "ఇప్పుడే కౌన్సెలర్‌తో మాట్లాడండి"
+  action_safety_plan:
+    en: "Open my safety plan"
+    hi: "मेरा सुरक्षा प्लान खोलें"
+    te: "నా భద్రతా ప్రణాళిక తెరవండి"
+  action_exercises:
+    en: "Try a calming exercise"
+    hi: "कोई शांत करने वाला अभ्यास आज़माएँ"
+    te: "ప్రశాంతతనిచ్చే వ్యాయామం ప్రయత్నించండి"
+  exercise_offer:
+    en: "Would you like to try a short exercise together? Pick one whenever you're ready."
+    hi: "क्या आप साथ मिलकर कोई छोटा अभ्यास करना चाहेंगे? जब आप तैयार हों, कोई एक चुन लें।"
+    te: "మనం కలిసి ఒక చిన్న వ్యాయామం చేద్దామా? మీరు సిద్ధంగా ఉన్నప్పుడు ఒకటి ఎంచుకోండి."
+  exercise_stopped:
+    en: "That's completely okay — we can stop here. How are you feeling right now?"
+    hi: "बिल्कुल ठीक है — हम यहीं रुक सकते हैं। आप अभी कैसा महसूस कर रहे हैं?"
+    te: "పర్వాలేదు — మనం ఇక్కడితో ఆపేయొచ్చు. మీకు ఇప్పుడు ఎలా అనిపిస్తోంది?"
+  exercise_finished:
+    en: "We've finished the exercise. Thank you for doing it with me."
+    hi: "अभ्यास पूरा हो गया। मेरे साथ इसे करने के लिए धन्यवाद।"
+    te: "వ్యాయామం పూర్తయింది. నాతో కలిసి చేసినందుకు ధన్యవాదాలు."
+  escalation_waiting:
+    en: >-
+      A trained counsellor is being connected to you now. While you wait, I'm here,
+      and you can also call one of these helplines straight away.
+    hi: >-
+      एक प्रशिक्षित काउंसलर से आपको अभी जोड़ा जा रहा है। इंतज़ार के दौरान मैं यहीं
+      हूँ, और आप इनमें से किसी हेल्पलाइन पर तुरंत कॉल भी कर सकते हैं।
+    te: >-
+      శిక్షణ పొందిన కౌన్సెలర్‌తో మిమ్మల్ని ఇప్పుడు కలుపుతున్నాం. మీరు వేచి ఉన్నంతసేపు
+      నేను ఇక్కడే ఉన్నాను, మీరు ఈ హెల్ప్‌లైన్‌లలో దేనికైనా వెంటనే కాల్ కూడా చేయవచ్చు.
+  escalation_failed:
+    en: >-
+      I couldn't reach a counsellor through the app just now. Please call one of these
+      helplines — they are free and available right now.
+    hi: >-
+      अभी ऐप के ज़रिए काउंसलर से संपर्क नहीं हो पाया। कृपया इनमें से किसी हेल्पलाइन
+      पर कॉल करें — ये मुफ़्त हैं और अभी उपलब्ध हैं।
+    te: >-
+      ఇప్పుడు యాప్ ద్వారా కౌన్సెలర్‌ను సంప్రదించలేకపోయాను. దయచేసి ఈ హెల్ప్‌లైన్‌లలో
+      ఒకదానికి కాల్ చేయండి — ఇవి ఉచితం, ఇప్పుడే అందుబాటులో ఉన్నాయి.

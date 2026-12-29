@@ -1,8 +1,9 @@
 # PLACEHOLDER CONTENT — requires clinical review and translation before use.
+# Hindi (hi) and Telugu (te) are draft translations awaiting native-speaker review.
 id: grounding_54321
-version: 1
+version: 2
 approved: false
-title: { en: "5-4-3-2-1 Grounding" }
+title: { en: "5-4-3-2-1 Grounding", hi: "5-4-3-2-1 ग्राउंडिंग", te: "5-4-3-2-1 గ్రౌండింగ్" }
 duration_min: 3
 indications: [anxiety, panic, overwhelm]
 steps:
@@ -12,24 +13,51 @@ steps:
       en: >-
         Let's try a short grounding exercise together. It helps bring your
         attention back to the present moment. Take a slow breath when you're ready.
+      hi: >-
+        चलिए, साथ मिलकर एक छोटा ग्राउंडिंग अभ्यास करते हैं। इससे आपका ध्यान इस पल
+        में वापस आता है। जब आप तैयार हों, एक धीमी साँस लीजिए।
+      te: >-
+        మనం కలిసి ఒక చిన్న గ్రౌండింగ్ వ్యాయామం చేద్దాం. ఇది మీ దృష్టిని ఈ క్షణానికి
+        తిరిగి తీసుకొస్తుంది. మీరు సిద్ధంగా ఉన్నప్పుడు నెమ్మదిగా ఒక శ్వాస తీసుకోండి.
   - id: see_5
     expects_reply: true
-    text: { en: "Look around you. Name 5 things you can see." }
+    text:
+      en: "Look around you. Name 5 things you can see."
+      hi: "अपने आसपास देखिए। ऐसी 5 चीज़ों के नाम बताइए जो आपको दिख रही हैं।"
+      te: "మీ చుట్టూ చూడండి. మీకు కనిపిస్తున్న 5 వస్తువుల పేర్లు చెప్పండి."
   - id: touch_4
     expects_reply: true
-    text: { en: "Now notice 4 things you can feel or touch." }
+    text:
+      en: "Now notice 4 things you can feel or touch."
+      hi: "अब ऐसी 4 चीज़ों पर ध्यान दीजिए जिन्हें आप महसूस कर सकते हैं या छू सकते हैं।"
+      te: "ఇప్పుడు మీరు తాకగలిగే లేదా అనుభూతి చెందగలిగే 4 వస్తువులను గమనించండి."
   - id: hear_3
     expects_reply: true
-    text: { en: "Listen carefully. What are 3 things you can hear?" }
+    text:
+      en: "Listen carefully. What are 3 things you can hear?"
+      hi: "ध्यान से सुनिए। ऐसी कौन-सी 3 आवाज़ें हैं जो आपको सुनाई दे रही हैं?"
+      te: "జాగ్రత్తగా వినండి. మీకు వినిపిస్తున్న 3 శబ్దాలు ఏమిటి?"
   - id: smell_2
     expects_reply: true
-    text: { en: "Name 2 things you can smell — or 2 smells you like." }
+    text:
+      en: "Name 2 things you can smell — or 2 smells you like."
+      hi: "ऐसी 2 चीज़ें बताइए जिनकी आपको खुशबू आ रही है — या 2 खुशबुएँ जो आपको पसंद हैं।"
+      te: "మీకు వాసన వస్తున్న 2 వస్తువులు చెప్పండి — లేదా మీకు ఇష్టమైన 2 సువాసనలు."
   - id: taste_1
     expects_reply: true
-    text: { en: "And 1 thing you can taste right now." }
+    text:
+      en: "And 1 thing you can taste right now."
+      hi: "और 1 चीज़ जिसका स्वाद आप अभी महसूस कर सकते हैं।"
+      te: "చివరగా, ఇప్పుడు మీకు రుచి తెలుస్తున్న 1 విషయం."
   - id: close
     llm_paraphrase: true
     text:
       en: >-
         Well done. Take one more slow breath. How are you feeling now, compared
         with before we started?
+      hi: >-
+        बहुत अच्छे। एक और धीमी साँस लीजिए। शुरू करने से पहले की तुलना में अब आप कैसा
+        महसूस कर रहे हैं?
+      te: >-
+        చాలా బాగా చేశారు. ఇంకొక్కసారి నెమ్మదిగా శ్వాస తీసుకోండి. మొదలుపెట్టక ముందుతో
+        పోలిస్తే ఇప్పుడు మీకు ఎలా అనిపిస్తోంది?

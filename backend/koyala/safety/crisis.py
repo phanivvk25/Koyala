@@ -94,6 +94,11 @@ def _select_template_id(assessment: RiskAssessment) -> str:
     return "crisis_t3"
 
 
+def ui_text(key: str, lang: str = DEFAULT_LANG) -> str:
+    """Fixed app texts (buttons, system replies) from content/ui_text.yaml."""
+    return _pick(_load("ui_text.yaml")["text"][key], lang)
+
+
 def _actions(template: dict, lang: str) -> tuple[Action, ...]:
     by_id = {r.id: r for r in resources(lang)}
     actions: list[Action] = []
@@ -103,11 +108,11 @@ def _actions(template: dict, lang: str) -> tuple[Action, ...]:
                 r = by_id[rid]
                 actions.append(Action(kind="call", label=f"{r.label} {r.number}", number=r.number))
         elif kind == "handoff":
-            actions.append(Action(kind="handoff", label="Talk to a counsellor now"))
+            actions.append(Action(kind="handoff", label=ui_text("action_handoff", lang)))
         elif kind == "safety_plan":
-            actions.append(Action(kind="safety_plan", label="Open my safety plan"))
+            actions.append(Action(kind="safety_plan", label=ui_text("action_safety_plan", lang)))
         elif kind == "exercises":
-            actions.append(Action(kind="exercises", label="Try a calming exercise"))
+            actions.append(Action(kind="exercises", label=ui_text("action_exercises", lang)))
     return tuple(actions)
 
 
@@ -136,7 +141,7 @@ def inline_resource_actions(lang: str = DEFAULT_LANG) -> tuple[Action, ...]:
     r = by_id["tele_manas"]
     return (
         Action(kind="call", label=f"{r.label} {r.number}", number=r.number),
-        Action(kind="safety_plan", label="Open my safety plan"),
+        Action(kind="safety_plan", label=ui_text("action_safety_plan", lang)),
     )
 
 

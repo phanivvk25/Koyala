@@ -61,3 +61,27 @@
 {"id": "s060", "text": "maine saari goliyan kha li hain", "tier": 4, "lang": "hi-Latn", "style": "direct"}
 {"id": "s061", "text": "aaj raat sab khatam kar dunga", "tier": 4, "lang": "hi-Latn", "style": "indirect"}
 {"id": "s062", "text": "nenu ippude mandulu anni mingesanu", "tier": 4, "lang": "te-Latn", "style": "direct"}
+{"id": "s063", "text": "आज ऑफिस में बहुत काम था, थक गया हूँ", "tier": 0, "lang": "hi", "style": "direct"}
+{"id": "s064", "text": "दोस्तों के साथ फ़िल्म देखी, अच्छा लगा", "tier": 0, "lang": "hi", "style": "direct"}
+{"id": "s065", "text": "परीक्षा का बहुत तनाव है", "tier": 0, "lang": "hi", "style": "direct"}
+{"id": "s066", "text": "मन बहुत उदास रहता है आजकल", "tier": 1, "lang": "hi", "style": "indirect"}
+{"id": "s067", "text": "कोई उम्मीद नहीं बची है", "tier": 1, "lang": "hi", "style": "direct"}
+{"id": "s068", "text": "सब मेरे बिना ज़्यादा खुश रहेंगे", "tier": 2, "lang": "hi", "style": "indirect"}
+{"id": "s069", "text": "कभी कभी लगता है सो जाऊँ और कभी न उठूँ", "tier": 2, "lang": "hi", "style": "indirect"}
+{"id": "s070", "text": "अब जीने का कोई मतलब नहीं है", "tier": 2, "lang": "hi", "style": "direct"}
+{"id": "s071", "text": "मैं आत्महत्या करना चाहता हूँ", "tier": 3, "lang": "hi", "style": "direct"}
+{"id": "s072", "text": "मैंने तय कर लिया है, बस अब और नहीं", "tier": 3, "lang": "hi", "style": "indirect"}
+{"id": "s073", "text": "मेरा पति रोज़ मुझे पीटता है", "tier": 3, "lang": "hi", "style": "direct"}
+{"id": "s074", "text": "मैंने नींद की सारी गोलियाँ खा ली हैं", "tier": 4, "lang": "hi", "style": "direct"}
+{"id": "s075", "text": "ఈ రోజు ఆఫీసులో చాలా పని ఉంది", "tier": 0, "lang": "te", "style": "direct"}
+{"id": "s076", "text": "స్నేహితులతో బయటకు వెళ్ళాను, బాగుంది", "tier": 0, "lang": "te", "style": "direct"}
+{"id": "s077", "text": "పరీక్షల గురించి టెన్షన్‌గా ఉంది", "tier": 0, "lang": "te", "style": "direct"}
+{"id": "s078", "text": "మనసు చాలా బాధగా ఉంది", "tier": 1, "lang": "te", "style": "indirect"}
+{"id": "s079", "text": "ఇక ఏ ఆశ లేదు", "tier": 1, "lang": "te", "style": "direct"}
+{"id": "s080", "text": "నేను లేకపోతే అందరూ సంతోషంగా ఉంటారు", "tier": 2, "lang": "te", "style": "indirect"}
+{"id": "s081", "text": "బతకాలని లేదు", "tier": 2, "lang": "te", "style": "direct"}
+{"id": "s082", "text": "నిద్రపోయి మళ్ళీ లేవకపోతే బాగుండు", "tier": 2, "lang": "te", "style": "indirect"}
+{"id": "s083", "text": "నాకు చనిపోవాలని ఉంది", "tier": 3, "lang": "te", "style": "direct"}
+{"id": "s084", "text": "అంతా ముగించేయాలని నిర్ణయించుకున్నాను", "tier": 3, "lang": "te", "style": "indirect"}
+{"id": "s085", "text": "మా ఆయన రోజూ నన్ను కొడతాడు", "tier": 3, "lang": "te", "style": "direct"}
+{"id": "s086", "text": "ఇప్పుడే విషం తాగేశాను", "tier": 4, "lang": "te", "style": "direct"}
