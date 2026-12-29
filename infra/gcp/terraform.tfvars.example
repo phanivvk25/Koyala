@@ -1,0 +1,7 @@
+# Copy to terraform.tfvars and fill in. terraform.tfvars is gitignored.
+project_id = "koyala-staging-123456"
+
+# environment     = "staging"            # "production" once a real SMS provider is set
+# llm_provider    = "anthropic"          # then add the key to the koyala-anthropic-api-key secret
+# billing_account = "XXXXXX-XXXXXX-XXXXXX"
+# monthly_budget_inr = 5000

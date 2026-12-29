@@ -1,0 +1,58 @@
+name: deploy
+
+# Builds the backend image and deploys it to Cloud Run (infra/gcp).
+# Does nothing until the GCP_* repository variables exist (infra/gcp/README.md, step 4).
+on:
+  push:
+    branches: [main]
+    paths: ["backend/**", ".github/workflows/deploy.yml"]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: false # never interrupt a migration
+
+permissions:
+  contents: read
+  id-token: write # Workload Identity Federation: no stored keys
+
+jobs:
+  deploy:
+    if: vars.GCP_PROJECT_ID != ''
+    runs-on: ubuntu-latest
+    env:
+      REGION: ${{ vars.GCP_REGION }}
+      IMAGE: ${{ vars.GCP_IMAGE_REPOSITORY }}:${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_DEPLOYER_SA }}
+
+      - uses: google-github-actions/setup-gcloud@v2
+
+      - name: Build and push image
+        run: |
+          gcloud auth configure-docker "${REGION}-docker.pkg.dev" --quiet
+          docker build -t "$IMAGE" backend
+          docker push "$IMAGE"
+
+      - name: Run database migrations
+        run: |
+          gcloud run jobs update koyala-migrate --image "$IMAGE" --region "$REGION" --quiet
+          gcloud run jobs execute koyala-migrate --region "$REGION" --wait
+
+      - name: Deploy API
+        run: |
+          gcloud run deploy koyala-api --image "$IMAGE" --region "$REGION" --quiet
+          url=$(gcloud run services describe koyala-api --region "$REGION" --format 'value(status.url)')
+          for i in $(seq 1 10); do curl -fsS "$url/healthz" && exit 0; sleep 3; done
+          echo "health check failed: $url/healthz"; exit 1
+
+      - name: Update scheduled jobs
+        run: |
+          for job in sweep-escalations send-follow-ups purge-otps; do
+            gcloud run jobs update "koyala-$job" --image "$IMAGE" --region "$REGION" --quiet
+          done

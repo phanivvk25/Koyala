@@ -20,7 +20,6 @@
 |---|---|
 | Rate limits on sign-up and chat | Abuse and cost protection |
 | Master key in cloud key management | Key safety |
-| Dockerfile, deployment config for an India region | Go-live |
 | Audit logging for data access | Compliance |
 | Mobile app (React Native) | Users need a client |
 | Daily repeat follow-ups for 3 days after tier ≥ 3 | Safety protocol §9 |
