@@ -363,3 +363,43 @@ def test_purge_job(capsys):
     svc.request("9123456789", "1.2.3.4")
     assert jobs.purge_otps(stores) == 0
     assert "1 expired sign-in code(s) purged" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize(
+    ("hops", "xff", "expected"),
+    [
+        (0, "6.6.6.6", "testclient"),  # no proxy: header ignored
+        (1, "1.1.1.1", "1.1.1.1"),
+        (1, "6.6.6.6, 1.1.1.1", "1.1.1.1"),  # forged left entry ignored
+        (2, "6.6.6.6, 1.1.1.1, 10.0.0.1", "1.1.1.1"),
+        (1, "", "testclient"),
+    ],
+)
+def test_client_ip_behind_proxies(monkeypatch, hops, xff, expected):
+    from starlette.requests import Request
+
+    from koyala.api.auth_routes import client_ip
+
+    monkeypatch.setenv("KOYALA_PROXY_HOPS", str(hops))
+    headers = [(b"x-forwarded-for", xff.encode())] if xff else []
+    req = Request({"type": "http", "headers": headers, "client": ("testclient", 50000)})
+    assert client_ip(req) == expected
+
+
+def test_forged_forwarded_for_does_not_bypass_ip_limit(monkeypatch):
+    monkeypatch.setenv("KOYALA_PROXY_HOPS", "1")
+    sms = LogSmsSender()
+    client = TestClient(create_app(jwt_secret=SECRET, sms=sms))
+    for i in range(MAX_PER_IP_PER_HOUR):
+        r = client.post(
+            "/v1/auth/otp/request",
+            json={"phone": f"98765{i:05d}"},
+            headers={"X-Forwarded-For": f"10.9.{i}.1, 1.1.1.1"},
+        )
+        assert r.status_code == 202, r.text
+    r = client.post(
+        "/v1/auth/otp/request",
+        json={"phone": "9123456789"},
+        headers={"X-Forwarded-For": "10.9.250.1, 1.1.1.1"},
+    )
+    assert r.status_code == 429

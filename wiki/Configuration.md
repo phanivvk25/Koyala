@@ -9,6 +9,7 @@ All settings are environment variables. See `backend/.env.example`.
 | `KOYALA_JWT_SECRET` | random per process | **Required with a database.** ≥ 32 bytes |
 | `KOYALA_PHONE_HMAC_KEY` | random per process | **Required with a database.** ≥ 32 chars. Keys phone-number lookups; changing it orphans phone accounts |
 | `KOYALA_SMS_PROVIDER` | `log` | How sign-in codes are sent. `log` = development only (code in the log) |
+| `KOYALA_PROXY_HOPS` | `0` | Trusted proxies in front of the API (1 on Cloud Run); the client IP for rate limits is read that many entries from the right of `X-Forwarded-For` |
 | `KOYALA_ENV` | unset | `production` refuses development-only settings such as `KOYALA_SMS_PROVIDER=log` |
 | `KOYALA_LLM_PROVIDER` | `stub` | `stub` (offline) or `anthropic` |
 | `KOYALA_LLM_MODEL` | `claude-opus-5-5` | Reply model |
