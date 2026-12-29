@@ -18,7 +18,7 @@ from collections.abc import Sequence
 
 import anthropic
 
-from koyala.dialogue.redact import redact
+from koyala.dialogue.redact import redact_conversation
 from koyala.safety import lexicon
 from koyala.safety.models import RiskCategory, RiskSignal, RiskTier
 
@@ -83,12 +83,16 @@ class LLMRiskJudge:
             # changes the response, so skip the latency and cost.
             return RiskSignal(source="judge_skipped", tier=RiskTier.NONE)
 
-        earlier = [redact(m) for m in list(context)[-CONTEXT_MESSAGES:]]
+        context = list(context)
+        recent = context[-CONTEXT_MESSAGES:]
+        *earlier, latest = redact_conversation(
+            [*recent, text], context=context[: len(context) - len(recent)]
+        )
         prompt = ""
         if earlier:
             prompt += "Earlier messages (oldest first):\n" + "\n".join(f"- {m}" for m in earlier)
             prompt += "\n\n"
-        prompt += f"Latest message:\n{redact(text)}"
+        prompt += f"Latest message:\n{latest}"
 
         try:
             response = self._client.beta.messages.create(

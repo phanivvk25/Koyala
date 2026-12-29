@@ -17,7 +17,7 @@ from enum import StrEnum
 from koyala.dialogue import guard, intent
 from koyala.dialogue.llm import ChatMessage, LLMProvider
 from koyala.dialogue.prompts import PROMPT_VERSION, Action, build_system_prompt
-from koyala.dialogue.redact import redact
+from koyala.dialogue.redact import redact_conversation
 from koyala.protocols import engine
 from koyala.safety import crisis
 from koyala.safety.assessor import RiskAssessor
@@ -128,10 +128,17 @@ class Orchestrator:
 
     def _generate(self, session: Session, action: Action, tier: RiskTier) -> TurnResult:
         system = build_system_prompt(action, language=session.language)
-        # Only redacted text leaves Koyala for the external model.
+        # Only redacted text leaves Koyala for the external model. Names introduced
+        # in older turns are removed from the recent ones too.
+        window = session.history[-(CONTEXT_TURNS * 2) :]
+        older = (
+            session.history[: -(CONTEXT_TURNS * 2)] if len(session.history) > len(window) else []
+        )
+        redacted = redact_conversation(
+            [m.content for m in window], context=[m.content for m in older if m.role == "user"]
+        )
         messages = [
-            ChatMessage(role=m.role, content=redact(m.content))
-            for m in session.history[-(CONTEXT_TURNS * 2) :]
+            ChatMessage(role=m.role, content=text) for m, text in zip(window, redacted, strict=True)
         ]
         violations: tuple[str, ...] = ()
         for attempt in range(2):

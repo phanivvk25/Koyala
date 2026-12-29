@@ -192,6 +192,6 @@ export KOYALA_LLM_EFFORT=medium           # optional: low | medium | high
 
 - **Auth**: anonymous accounts only; phone/email sign-in and sign-up rate limiting still to do.
 - **Storage**: PostgreSQL supported; master key is an env var and should move to a cloud KMS. Backups still hold deleted data until they roll off (TDD §12: ≤ 35 days).
-- **LLM**: Claude provider available; redaction does not yet cover person/place names (needs NER).
+- **LLM**: Claude provider available. Names are redacted when introduced with a cue ("my name is…", "my husband…", "mera naam…", "నా పేరు…") and then everywhere in the conversation; bare names and place names still need an NER model.
 - **Risk classifier (C4)**: interface only; lexicon is a placeholder needing clinical/linguistic review.
 - **Content**: all crisis text, helplines and exercises must be clinically approved and verified.

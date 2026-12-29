@@ -9,6 +9,7 @@ Governing document: [Privacy, Security & Compliance](https://github.com/phanivvk
 | Anonymous accounts | No name, phone or email needed to sign up |
 | Encryption at rest | Messages, journal, mood, assessments, safety plan, exercise answers and callback numbers encrypted with a per-user key |
 | Redaction before AI | Emails, phone numbers, links, Aadhaar- and PAN-like IDs replaced with placeholders before text reaches the AI model or risk judge |
+| Name redaction | Names introduced with a cue ("my name is Ravi", "my husband Arjun", "Dr. Mehta", "mera naam Priya hai", "मेरा नाम राहुल", "నా పేరు రవి", "నా భర్త సురేష్") are removed before text reaches the model, then removed **everywhere** in that conversation, including later messages |
 | Private journal | `private: true` entries are never processed automatically |
 | Minimum sharing with crisis partner | Risk tier, categories, language, channel, callback number — no messages, no user id |
 | Content-free notifications | Push text never mentions risk or mental health |
@@ -18,7 +19,7 @@ Governing document: [Privacy, Security & Compliance](https://github.com/phanivvk
 
 ## Not yet built / open
 
-- Person and place names are **not** redacted (needs a name-detection model).
+- Not redacted yet: names mentioned with no cue ("Arjun shouted") and place names. Those need a name-detection (NER) model.
 - Master key should move to a cloud key-management service.
 - Backups keep deleted data until they roll off (≤ 35 days planned).
 - **Legal question:** deletion currently removes the risk audit log, which TDD §12 proposed keeping for 7 years.
