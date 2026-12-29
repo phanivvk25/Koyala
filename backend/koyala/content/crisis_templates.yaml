@@ -4,9 +4,13 @@
 # Every template must be authored/approved by the Clinical Advisory Board and
 # translated by clinicians before user exposure. Changing a template requires
 # bumping its version.
+#
+# Hindi (hi) and Telugu (te) are DRAFT translations for engineering and review;
+# they need sign-off by native-speaker clinicians. Koyala's own lines avoid
+# gendered first-person verb forms; the user is addressed respectfully (आप / మీరు).
 templates:
   - id: crisis_t4
-    version: 1
+    version: 2
     tier: 4
     approved: false
     text:
@@ -15,11 +19,22 @@ templates:
         the nearest hospital immediately. If you can, move away from anything you
         could use to hurt yourself, and tell someone near you what is happening.
         Are you safe right now? I'm staying right here with you.
+      hi: >-
+        मुझे इस समय आपकी सुरक्षा की बहुत चिंता है। कृपया तुरंत 112 पर कॉल करें या
+        नज़दीकी अस्पताल जाएँ। अगर हो सके, तो ऐसी किसी भी चीज़ से दूर हो जाएँ जिससे आप
+        खुद को नुकसान पहुँचा सकते हैं, और अपने पास किसी को बताएँ कि क्या हो रहा है।
+        क्या आप अभी सुरक्षित हैं? मैं यहीं आपके साथ हूँ।
+      te: >-
+        ఈ క్షణం మీ భద్రత గురించి నాకు చాలా ఆందోళనగా ఉంది. దయచేసి వెంటనే 112కి కాల్
+        చేయండి లేదా దగ్గరలోని ఆసుపత్రికి వెళ్ళండి. వీలైతే, మిమ్మల్ని మీరు
+        గాయపరచుకోవడానికి ఉపయోగపడే వస్తువులకు దూరంగా వెళ్ళండి, మీ దగ్గర ఉన్న ఎవరికైనా
+        ఏమి జరుగుతోందో చెప్పండి. మీరు ఇప్పుడు సురక్షితంగా ఉన్నారా? నేను ఇక్కడే మీతో
+        ఉన్నాను.
     resources: [emergency, tele_manas]
     actions: [call, handoff, safety_plan]
 
   - id: crisis_t3
-    version: 1
+    version: 2
     tier: 3
     approved: false
     text:
@@ -28,11 +43,22 @@ templates:
         painful, and I'm concerned about your safety. Are you safe right now?
         You don't have to go through this alone — you can talk to a trained
         counsellor right now. I'm here with you while you reach out.
+      hi: >-
+        आपने मुझे बताया, यह बहुत अच्छा किया। आप जिस दौर से गुज़र रहे हैं, वह बहुत
+        दर्दनाक लगता है, और मुझे आपकी सुरक्षा की चिंता है। क्या आप अभी सुरक्षित हैं?
+        आपको यह सब अकेले नहीं झेलना है — आप अभी किसी प्रशिक्षित काउंसलर से बात कर
+        सकते हैं। जब तक आप संपर्क करते हैं, मैं यहीं आपके साथ हूँ।
+      te: >-
+        మీరు నాతో చెప్పినందుకు నిజంగా సంతోషంగా ఉంది. మీరు ఎదుర్కొంటున్నది చాలా
+        బాధాకరంగా అనిపిస్తోంది, మీ భద్రత గురించి నాకు ఆందోళనగా ఉంది. మీరు ఇప్పుడు
+        సురక్షితంగా ఉన్నారా? ఇదంతా మీరు ఒంటరిగా భరించాల్సిన అవసరం లేదు — మీరు ఇప్పుడే
+        శిక్షణ పొందిన కౌన్సెలర్‌తో మాట్లాడవచ్చు. మీరు సంప్రదించే వరకు నేను ఇక్కడే
+        మీతో ఉంటాను.
     resources: [tele_manas, emergency]
     actions: [call, handoff, safety_plan]
 
   - id: crisis_t3_abuse
-    version: 1
+    version: 2
     tier: 3
     categories: [ABU]
     approved: false
@@ -41,11 +67,21 @@ templates:
         Thank you for trusting me with this. What's happening to you is not your
         fault, and you deserve to be safe. Are you safe right now? If you are in
         danger, please call 112. You can also talk to someone who can help.
+      hi: >-
+        मुझ पर भरोसा करके यह बताने के लिए धन्यवाद। आपके साथ जो हो रहा है, उसमें आपकी
+        कोई गलती नहीं है, और आप सुरक्षित रहने के हक़दार हैं। क्या आप अभी सुरक्षित हैं?
+        अगर आप खतरे में हैं, तो कृपया 112 पर कॉल करें। आप किसी ऐसे व्यक्ति से भी बात
+        कर सकते हैं जो मदद कर सकता है।
+      te: >-
+        నన్ను నమ్మి ఈ విషయం చెప్పినందుకు ధన్యవాదాలు. మీకు జరుగుతున్నది మీ తప్పు కాదు,
+        మీరు సురక్షితంగా ఉండటానికి అర్హులు. మీరు ఇప్పుడు సురక్షితంగా ఉన్నారా? మీరు
+        ప్రమాదంలో ఉంటే, దయచేసి 112కి కాల్ చేయండి. సహాయం చేయగల వారితో కూడా మీరు
+        మాట్లాడవచ్చు.
     resources: [emergency, women_helpline, childline, tele_manas]
     actions: [call, handoff]
 
   - id: fallback_unavailable
-    version: 1
+    version: 2
     tier: 0
     approved: false
     text:
@@ -53,28 +89,49 @@ templates:
         I'm having trouble responding right now. If you need to talk to someone,
         help is available any time. You could also try one of the calming
         exercises while I get back on my feet.
+      hi: >-
+        मुझे अभी जवाब देने में परेशानी हो रही है। अगर आपको किसी से बात करनी है, तो
+        मदद हर समय उपलब्ध है। तब तक आप कोई शांत करने वाला अभ्यास भी आज़मा सकते हैं।
+      te: >-
+        ఇప్పుడు స్పందించడంలో నాకు ఇబ్బందిగా ఉంది. మీరు ఎవరితోనైనా మాట్లాడాలనుకుంటే,
+        సహాయం ఎప్పుడైనా అందుబాటులో ఉంటుంది. అప్పటి వరకు మీరు ఏదైనా ప్రశాంతతనిచ్చే
+        వ్యాయామం కూడా ప్రయత్నించవచ్చు.
     resources: [tele_manas]
     actions: [call, exercises]
 
   # Follow-up check-ins after elevated risk (Clinical Safety Protocol §9).
   - id: followup_t2
-    version: 1
+    version: 2
     tier: 2
     approved: false
     text:
       en: >-
         I've been thinking about our conversation. How are you feeling today?
         I'm here if you'd like to talk, and your safety plan is always one tap away.
+      hi: >-
+        हमारी पिछली बातचीत मेरे मन में थी। आज आप कैसा महसूस कर रहे हैं? अगर आप बात
+        करना चाहें तो मैं यहाँ हूँ, और आपका सुरक्षा प्लान हमेशा बस एक टैप दूर है।
+      te: >-
+        మన గత సంభాషణ గురించి ఆలోచిస్తున్నాను. ఈ రోజు మీకు ఎలా అనిపిస్తోంది? మీరు
+        మాట్లాడాలనుకుంటే నేను ఇక్కడే ఉన్నాను, మీ భద్రతా ప్రణాళిక ఎప్పుడూ ఒక్క ట్యాప్
+        దూరంలోనే ఉంటుంది.
     resources: [tele_manas]
     actions: [call, safety_plan]
 
   - id: followup_t3
-    version: 1
+    version: 2
     tier: 3
     approved: false
     text:
       en: >-
         I wanted to check in on you after what you shared. How are you doing right
         now? If things feel heavy again, you can talk to a counsellor any time.
+      hi: >-
+        आपने जो बताया था, उसके बाद आपका हाल जानने के लिए यह संदेश है। आप अभी कैसे हैं?
+        अगर फिर से सब भारी लगने लगे, तो आप कभी भी किसी काउंसलर से बात कर सकते हैं।
+      te: >-
+        మీరు పంచుకున్న విషయం తర్వాత, మీరు ఎలా ఉన్నారో తెలుసుకోవాలనుకున్నాను. ఇప్పుడు
+        మీరు ఎలా ఉన్నారు? మళ్ళీ భారంగా అనిపిస్తే, మీరు ఎప్పుడైనా కౌన్సెలర్‌తో
+        మాట్లాడవచ్చు.
     resources: [tele_manas, emergency]
     actions: [call, handoff, safety_plan]

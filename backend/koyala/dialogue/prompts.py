@@ -4,7 +4,9 @@ from __future__ import annotations
 
 from enum import StrEnum
 
-PROMPT_VERSION = "2026-10-07.1"
+from koyala.dialogue.language import NAMES, SCRIPTS
+
+PROMPT_VERSION = "2026-12-29.1"
 
 
 class Action(StrEnum):
@@ -20,9 +22,26 @@ _IDENTITY = (
 
 _STYLE = (
     "Style: warm, non-judgemental and concise (under 120 words). Reflect feelings before "
-    "offering ideas. Ask one question at a time. Use simple language. Reply in the user's "
-    "language and script."
+    "offering ideas. Ask one question at a time. Use simple language."
 )
+
+
+def _language_guidance(language: str) -> str:
+    name = NAMES.get(language, "English")
+    lines = [
+        f"Language: the user chose {name}. Always reply in the language and script of "
+        "the user's latest message: native script if they write in native script, "
+        "romanised if they write romanised (e.g. Hinglish), and match code-mixing with "
+        f"English. If unclear, reply in {name}."
+    ]
+    if language in SCRIPTS:
+        lines.append(
+            f"In {name}, use everyday spoken words rather than formal or literary ones, "
+            "address the user respectfully (आप / మీరు), and avoid gendered verb forms "
+            "for yourself where the language allows it."
+        )
+    return " ".join(lines)
+
 
 _RULES = """Hard rules:
 - Never diagnose or label the user with a disorder.
@@ -60,7 +79,7 @@ def build_system_prompt(
         _STYLE,
         _RULES,
         f"ACTION: {action.name}\n{_ACTION_GUIDANCE[action]}",
-        f"User language code: {language}.",
+        _language_guidance(language),
     ]
     if alias:
         parts.append(f"The user likes to be called {alias}.")

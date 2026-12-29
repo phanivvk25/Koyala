@@ -25,15 +25,6 @@ from koyala.safety.risk_state import RiskStateStore
 
 router = APIRouter(prefix="/v1")
 
-WAITING_TEXT = (
-    "A trained counsellor is being connected to you now. While you wait, I'm here, "
-    "and you can also call one of these helplines straight away."
-)
-FAILED_TEXT = (
-    "I couldn't reach a counsellor through the app just now. Please call one of these "
-    "helplines — they are free and available right now."
-)
-
 
 def _service(request: Request) -> EscalationService:
     return request.app.state.escalations
@@ -49,7 +40,7 @@ Service = Annotated[EscalationService, Depends(_service)]
 class EscalationIn(BaseModel):
     channel: Channel = Channel.CHAT
     callback_number: str | None = Field(default=None, pattern=r"^\+?[0-9][0-9 -]{6,18}[0-9]$")
-    language: str = Field(default="en", pattern=r"^[a-z]{2}$")
+    language: str = Field(default="en", pattern=r"^(en|hi|te)$")
 
     @model_validator(mode="after")
     def _callback_needs_number(self) -> EscalationIn:
@@ -87,7 +78,9 @@ def _out(esc: Escalation, lang: str = "en") -> EscalationOut:
         channel=esc.channel,
         created_at=esc.created_at,
         connected_at=esc.connected_at,
-        text=FAILED_TEXT if esc.status is Status.FAILED else WAITING_TEXT,
+        text=crisis.ui_text(
+            "escalation_failed" if esc.status is Status.FAILED else "escalation_waiting", lang
+        ),
         actions=helplines,
     )
 

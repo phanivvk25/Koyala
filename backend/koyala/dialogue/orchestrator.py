@@ -15,6 +15,7 @@ from dataclasses import dataclass, field
 from enum import StrEnum
 
 from koyala.dialogue import guard, intent
+from koyala.dialogue.language import reply_language
 from koyala.dialogue.llm import ChatMessage, LLMProvider
 from koyala.dialogue.prompts import PROMPT_VERSION, Action, build_system_prompt
 from koyala.dialogue.redact import redact_conversation
@@ -62,10 +63,13 @@ class Orchestrator:
         context = [m.content for m in session.history if m.role == "user"][-CONTEXT_TURNS:]
         assessment = self._assessor.assess(session.user_id, text, context)
         session.history.append(ChatMessage(role="user", content=text))
+        # Fixed texts follow the script the user is writing in: a crisis message in
+        # Telugu script gets the Telugu template even in an English session.
+        lang = reply_language(text, session.language)
 
         if assessment.is_crisis:
             session.exercise_run = None
-            resp = crisis.crisis_response(assessment, session.language)
+            resp = crisis.crisis_response(assessment, lang)
             result = TurnResult(
                 type=TurnType.CRISIS,
                 text=resp.text,
@@ -76,11 +80,11 @@ class Orchestrator:
         elif assessment.tier == RiskTier.MODERATE:
             session.exercise_run = None
             result = self._generate(session, Action.RISK_EXPLORE, assessment.tier)
-            result = _with_actions(result, crisis.inline_resource_actions(session.language))
+            result = _with_actions(result, crisis.inline_resource_actions(lang))
         elif session.exercise_run is not None:
             result = self._continue_exercise(session, text, assessment.tier)
         elif intent.detect(text) is intent.Intent.SKILL:
-            result = _offer_exercises(assessment.tier, session.language)
+            result = _offer_exercises(assessment.tier, lang)
         else:
             result = self._generate(session, Action.REFLECT, assessment.tier)
 
@@ -106,7 +110,7 @@ class Orchestrator:
             session.exercise_run = None
             return TurnResult(
                 type=TurnType.MESSAGE,
-                text="That's completely okay — we can stop here. How are you feeling right now?",
+                text=crisis.ui_text("exercise_stopped", reply_language(text, session.language)),
                 risk_tier=tier,
             )
         step = engine.advance(run, text)
@@ -114,7 +118,7 @@ class Orchestrator:
             session.exercise_run = None
             return TurnResult(
                 type=TurnType.MESSAGE,
-                text="We've finished the exercise. Thank you for doing it with me.",
+                text=crisis.ui_text("exercise_finished", session.language),
                 risk_tier=tier,
                 exercise_id=run.exercise_id,
             )
@@ -160,7 +164,8 @@ class Orchestrator:
             violations = checked.violations
             log.warning("output guard blocked draft: %s", violations)
 
-        resp = crisis.fallback_response(session.language)
+        last_user = next((m.content for m in reversed(session.history) if m.role == "user"), "")
+        resp = crisis.fallback_response(reply_language(last_user, session.language))
         return TurnResult(
             type=TurnType.FALLBACK,
             text=resp.text,
@@ -185,7 +190,7 @@ def _offer_exercises(tier: RiskTier, lang: str) -> TurnResult:
     )
     return TurnResult(
         type=TurnType.MESSAGE,
-        text="Would you like to try a short exercise together? Pick one whenever you're ready.",
+        text=crisis.ui_text("exercise_offer", lang),
         risk_tier=tier,
         actions=actions,
     )

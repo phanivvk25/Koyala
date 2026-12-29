@@ -1,8 +1,9 @@
 # PLACEHOLDER CONTENT — requires clinical review and translation before use.
+# Hindi (hi) and Telugu (te) are draft translations awaiting native-speaker review.
 id: box_breathing
-version: 1
+version: 2
 approved: false
-title: { en: "Box Breathing" }
+title: { en: "Box Breathing", hi: "बॉक्स ब्रीदिंग (चार गिनती की साँस)", te: "బాక్స్ బ్రీతింగ్ (నాలుగు లెక్కల శ్వాస)" }
 duration_min: 2
 indications: [anxiety, stress, sleep]
 steps:
@@ -12,6 +13,12 @@ steps:
       en: >-
         Let's slow your breathing down together. Sit comfortably and let your
         shoulders drop. Tell me when you're ready.
+      hi: >-
+        चलिए, साथ मिलकर अपनी साँसों को धीमा करते हैं। आराम से बैठ जाइए और अपने कंधों
+        को ढीला छोड़ दीजिए। जब आप तैयार हों, मुझे बताइए।
+      te: >-
+        మనం కలిసి మీ శ్వాసను నెమ్మదిగా చేద్దాం. సౌకర్యంగా కూర్చోండి, మీ భుజాలను
+        వదులుగా వదిలేయండి. మీరు సిద్ధంగా ఉన్నప్పుడు నాకు చెప్పండి.
   - id: cycle
     expects_reply: true
     text:
@@ -19,9 +26,22 @@ steps:
         Breathe in through your nose for 4 counts… hold for 4… breathe out
         slowly for 4… hold for 4. Repeat this four times, then tell me when
         you're done.
+      hi: >-
+        नाक से 4 गिनती तक साँस अंदर लीजिए… 4 तक रोकिए… 4 गिनती तक धीरे-धीरे साँस
+        बाहर छोड़िए… 4 तक रुकिए। ऐसा चार बार दोहराइए, फिर मुझे बताइए।
+      te: >-
+        ముక్కుతో 4 లెక్కల వరకు శ్వాస లోపలికి తీసుకోండి… 4 వరకు ఆపండి… 4 లెక్కల వరకు
+        నెమ్మదిగా శ్వాస బయటకు వదలండి… 4 వరకు ఆగండి. ఇలా నాలుగు సార్లు చేసి, తర్వాత
+        నాకు చెప్పండి.
   - id: close
     llm_paraphrase: true
     text:
       en: >-
         Nicely done. You can come back to this breathing any time you feel
         tense. How does your body feel now?
+      hi: >-
+        बहुत अच्छे। जब भी आपको तनाव महसूस हो, आप कभी भी इस साँस के अभ्यास पर लौट सकते
+        हैं। अब आपका शरीर कैसा महसूस कर रहा है?
+      te: >-
+        చాలా బాగా చేశారు. మీకు ఒత్తిడిగా అనిపించినప్పుడల్లా ఈ శ్వాస వ్యాయామానికి
+        తిరిగి రావచ్చు. ఇప్పుడు మీ శరీరానికి ఎలా అనిపిస్తోంది?
